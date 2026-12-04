@@ -36,20 +36,39 @@ local function diff_buf(rev, base)
   vim.cmd("wincmd p")
 end
 
+local function last_subjects(rev, base)
+  local lines = vim.fn.systemlist({
+    "git", "log", "--name-only", "--pretty=format:%x01%s", rev .. "..." .. (base or "HEAD"),
+  })
+  local subjects = {}
+  if vim.v.shell_error ~= 0 then return subjects end
+  local subject
+  for _, line in ipairs(lines) do
+    if line:sub(1, 1) == "\1" then
+      subject = line:sub(2)
+    elseif line ~= "" and not subjects[line] then
+      subjects[line] = subject
+    end
+  end
+  return subjects
+end
+
 local function collect_files(rev, base)
   local lines = vim.fn.systemlist({ "git", "diff", "--name-status", rev, base })
   if vim.v.shell_error ~= 0 then
     vim.notify("Gitutils: diff failed: " .. table.concat(lines, "\n"), vim.log.levels.ERROR)
     return
   end
+  local root = gh.root()
+  local subjects = last_subjects(rev, base)
   local entries = {}
   for _, line in ipairs(lines) do
     local status, file = line:match("^(%S+)\t(.+)$")
-    local filename = gh.root() .. "/" .. file
+    local filename = root .. "/" .. file
     table.insert(entries, {
       filename = filename,
       module = string.format("%s %s ", status, file),
-      text = gh.log(base or "HEAD", 1, "%s", filename),
+      text = subjects[file] or gh.log(base or "HEAD", 1, "%s", filename),
     })
   end
   return entries
