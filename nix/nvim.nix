@@ -56,7 +56,6 @@ let
       type = "lua";
       config = ''
         local gu = require("gitutils")
-        gu.setup()
 
         vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
           pattern = "*",
