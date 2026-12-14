@@ -43,14 +43,10 @@ which I have used in the past but never to their fullest extent.
 
 ** Configuration
 
-The above commands become available in the nvim command line when the setup function is called,
-for example via:
-#+begin_src lua
-local gu = require("gitutils")
-gu.setup()
-#+end_src
+The above commands become available in the nvim command line as soon as the plugin is loaded,
+no setup call is required.
 
-I have not exposed any setup option at the moment,
+I have not exposed any configuration option at the moment,
 as this was born from the way I personally use the editor,
 that might change as the project matures.
 

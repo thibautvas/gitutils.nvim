@@ -17,36 +17,7 @@ for fn, mod in pairs({
   end
 end
 
-M.setup = function()
-  local subcmds = {}
-  for _, key in ipairs({
-    "checkout",
-    "commit",
-    "amend",
-    "extend",
-    "diffthis",
-    "diff",
-    "diffpast",
-    "rebase",
-    "continue",
-  }) do
-    subcmds[key] = M[key]
-  end
-
-  vim.api.nvim_create_user_command("Gitutils", function(opts)
-    local sub = opts.args
-    if not subcmds[sub] then
-      vim.notify("Gitutils: unknown subcommand: " .. sub, vim.log.levels.ERROR)
-      return
-    end
-    subcmds[sub]()
-  end, {
-    nargs = 1,
-    force = true,
-    complete = function()
-      return vim.tbl_keys(subcmds)
-    end,
-  })
-end
+-- no-op for backward compatibility, might expose some config options in the future
+M.setup = function() end
 
 return M

@@ -37,10 +37,9 @@ REQUIREMENTS                                            *gitutils-requirements*
 ==============================================================================
 SETUP                                                          *gitutils-setup*
 
-Call `setup()` from your configuration to register the |:Gitutils| command: >lua
-
-  require("gitutils").setup()
-<
+No setup call is required: the |:Gitutils| command is registered when the
+plugin loads. `require("gitutils").setup()` is kept as a no-op for backward
+compatibility.
 
 No options are currently accepted. The plugin registers no keymaps by default;
 see |gitutils-examples| for a suggested keymap configuration.
@@ -236,8 +235,6 @@ Ruler integration~
 
 Display |gitutils_head| in the ruler and refresh it on startup and directory
 change: >lua
-
-  require("gitutils").setup()
 
   vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
     pattern = "*",
