@@ -1,6 +1,17 @@
 if vim.g.loaded_gitutils then return end
 vim.g.loaded_gitutils = true
 
+vim.g.gitutils_head = ""
+
+vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
+  group = vim.api.nvim_create_augroup("gitutils", { clear = true }),
+  callback = function()
+    if vim.fn.executable("git") == 1 then
+      require("gitutils.helpers").refresh_head()
+    end
+  end,
+})
+
 local subcmds = {
   "checkout",
   "commit",
