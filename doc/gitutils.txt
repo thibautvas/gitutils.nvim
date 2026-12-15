@@ -161,23 +161,24 @@ All commands are also available as Lua functions on the module: >lua
   gu.continue()
   gu.diffthis()
   gu.diff()
-  gu.qf_diff({dir})    -- "next" or "prev"
+  gu.qf_diff({dir}, {count})  -- "next" or "prev", count defaults to 1
   gu.diffpast({dir})   -- "next" (newer) or "prev" (older)
 <
 
 ------------------------------------------------------------------------------
-`require("gitutils").qf_diff`({dir})                         *gitutils.qf_diff*
+`require("gitutils").qf_diff`({dir}, {count})                 *gitutils.qf_diff*
 
 Navigate the quickfix diff list populated by |:Gitutils-diff|. {dir} is
-either `"next"` or `"prev"`. Closes the current diff window, moves to the
-next or previous quickfix entry, and opens a new diff view for that file.
+either `"next"` or `"prev"`. Closes the current diff window, moves {count}
+quickfix entries forward or backward (default 1), and opens a new diff view
+for that file.
 
-Guards against boundary conditions (first/last entry).
+Clamps to the first/last entry; does nothing if already there.
 
 Example: >lua
 
-  vim.keymap.set("n", "]g", function() gu.qf_diff("next") end)
-  vim.keymap.set("n", "[g", function() gu.qf_diff("prev") end)
+  vim.keymap.set("n", "]g", function() gu.qf_diff("next", vim.v.count1) end)
+  vim.keymap.set("n", "[g", function() gu.qf_diff("prev", vim.v.count1) end)
 <
 
 ------------------------------------------------------------------------------
@@ -257,8 +258,8 @@ Keymaps~
   vim.keymap.set("n", "<leader>ht", gu.diffthis, { desc = "Gitutils diff buffer" })
   vim.keymap.set("n", "<leader>hg", gu.diff,     { desc = "Gitutils diff repo" })
 
-  vim.keymap.set("n", "]g", function() gu.qf_diff("next") end, { desc = "Gitutils next diff" })
-  vim.keymap.set("n", "[g", function() gu.qf_diff("prev") end, { desc = "Gitutils prev diff" })
+  vim.keymap.set("n", "]g", function() gu.qf_diff("next", vim.v.count1) end, { desc = "Gitutils next diff" })
+  vim.keymap.set("n", "[g", function() gu.qf_diff("prev", vim.v.count1) end, { desc = "Gitutils prev diff" })
   vim.keymap.set("n", "[s", function() gu.diffpast("prev") end, { desc = "Gitutils older commit diff" })
   vim.keymap.set("n", "]s", function() gu.diffpast("next") end, { desc = "Gitutils newer commit diff" })
 <

@@ -129,15 +129,16 @@ M.diffpast = function(dir)
   M.diff("HEAD~" .. offset, offset > 0 and "HEAD~" .. (offset - 1) or nil, offset)
 end
 
-M.qf_diff = function(dir)
-  local cmd = ({ next = "cnext", prev = "cprev" })[dir]
-  if not cmd then return end
+M.qf_diff = function(dir, count)
+  local sign = ({ next = 1, prev = -1 })[dir]
+  if not sign then return end
   local qf = vim.fn.getqflist({ idx = 0, size = 0, context = 0 })
   local rev = type(qf.context) == "table" and qf.context.gitutils_rev
   if not rev then return end
-  if (dir == "next" and qf.idx == qf.size) or (dir == "prev" and qf.idx == 1) then return end
+  local target = math.max(1, math.min(qf.size, qf.idx + sign * math.max(count or 1, 1)))
+  if target == qf.idx then return end
   close_diff_wins()
-  vim.cmd(cmd)
+  vim.cmd("cc " .. target)
   diff_buf(rev, qf.context.gitutils_base)
 end
 
