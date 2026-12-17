@@ -162,7 +162,7 @@ All commands are also available as Lua functions on the module: >lua
   gu.diffthis()
   gu.diff()
   gu.qf_diff({dir}, {count})  -- "next" or "prev", count defaults to 1
-  gu.diffpast({dir})   -- "next" (newer) or "prev" (older)
+  gu.diffpast({dir}, {count}) -- "next" or "prev", count defaults to 1
 <
 
 ------------------------------------------------------------------------------
@@ -182,13 +182,16 @@ Example: >lua
 <
 
 ------------------------------------------------------------------------------
-`require("gitutils").diffpast`({dir})                       *gitutils.diffpast*
+`require("gitutils").diffpast`({dir}, {count})              *gitutils.diffpast*
 
 Steps through history commit by commit, tracking an offset {n} from HEAD
 (starting at 0, the working tree). {dir} is either:
 
-  - `"prev"`: move one commit back in history (offset + 1)
-  - `"next"`: move one commit forward, towards the working tree (offset - 1)
+  - `"prev"`: move {count} commits back in history (offset + {count})
+  - `"next"`: move {count} commits forward, towards the working tree
+    (offset - {count})
+
+{count} defaults to 1.
 
 For an offset {n} > 0, builds the same quickfix list as |:Gitutils-diff|
 with the files changed between `HEAD~{n}` and `HEAD~{n-1}` (i.e. the changes
@@ -197,15 +200,15 @@ read from git. At offset 0, it falls back to diffing `HEAD` against the
 working tree.
 
 Each call closes the current diff windows (restoring the original buffer)
-before opening the new view. Moving forward past the working tree is a
-no-op. A regular |:Gitutils-diff| resets the offset.
+before opening the new view. Moving forward stops at the working tree, and
+is a no-op once there. A regular |:Gitutils-diff| resets the offset.
 
 |gitutils.qf_diff| works on the resulting quickfix list as usual.
 
 Example: >lua
 
-  vim.keymap.set("n", "[s", function() gu.diffpast("prev") end)
-  vim.keymap.set("n", "]s", function() gu.diffpast("next") end)
+  vim.keymap.set("n", "[s", function() gu.diffpast("prev", vim.v.count1) end)
+  vim.keymap.set("n", "]s", function() gu.diffpast("next", vim.v.count1) end)
 <
 
 ------------------------------------------------------------------------------
@@ -260,8 +263,8 @@ Keymaps~
 
   vim.keymap.set("n", "]g", function() gu.qf_diff("next", vim.v.count1) end, { desc = "Gitutils next diff" })
   vim.keymap.set("n", "[g", function() gu.qf_diff("prev", vim.v.count1) end, { desc = "Gitutils prev diff" })
-  vim.keymap.set("n", "[s", function() gu.diffpast("prev") end, { desc = "Gitutils older commit diff" })
-  vim.keymap.set("n", "]s", function() gu.diffpast("next") end, { desc = "Gitutils newer commit diff" })
+  vim.keymap.set("n", "[s", function() gu.diffpast("prev", vim.v.count1) end, { desc = "Gitutils older commit diff" })
+  vim.keymap.set("n", "]s", function() gu.diffpast("next", vim.v.count1) end, { desc = "Gitutils newer commit diff" })
 <
 
 ------------------------------------------------------------------------------
