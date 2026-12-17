@@ -122,10 +122,12 @@ M.diff = function(rev, base, offset)
   end
 end
 
-M.diffpast = function(dir)
+M.diffpast = function(dir, count)
+  local sign = dir == "next" and -1 or 1
   local qf = vim.fn.getqflist({ context = 0 })
-  local gitutils_offset = type(qf.context) == "table" and qf.context.gitutils_offset or 0
-  local offset = gitutils_offset + (dir == "next" and -1 or 1)
+  local current = type(qf.context) == "table" and qf.context.gitutils_offset or 0
+  local offset = math.max(0, current + sign * math.max(count or 1, 1))
+  if offset == current and sign < 0 then return end
   M.diff("HEAD~" .. offset, offset > 0 and "HEAD~" .. (offset - 1) or nil, offset)
 end
 

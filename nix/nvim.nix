@@ -86,10 +86,10 @@ let
           gu.qf_diff("prev", vim.v.count1)
         end, { desc = "Gitutils prev diff" })
         vim.keymap.set("n", "]s", function()
-          gu.diffpast("next")
+          gu.diffpast("next", vim.v.count1)
         end, { desc = "Gitutils older diff" })
         vim.keymap.set("n", "[s", function()
-          gu.diffpast("prev")
+          gu.diffpast("prev", vim.v.count1)
         end, { desc = "Gitutils newer diff" })
       '';
     }
